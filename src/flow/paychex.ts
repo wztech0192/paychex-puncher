@@ -193,6 +193,22 @@ async function waitForManualOtpCompletion(
         await clickLikeHuman(page, selectors.otpTrustCheckbox);
       } catch (error) {
         logger.warn({ error }, "Failed to click OTP trust checkbox");
+        await page
+          .$eval(
+            selectors.otpCode,
+            (element, checkboxSelector) => {
+              if (!document.querySelector(checkboxSelector)) {
+                element.insertAdjacentHTML(
+                  "afterend",
+                  '<input id="rememberBrowser" type="checkbox" name="rememberBrowser" value="true" checked>',
+                );
+              }
+            },
+            selectors.otpTrustCheckbox,
+          )
+          .catch((error) => {
+            logger.warn({ error }, "Failed to insert OTP trust checkbox");
+          });
       }
       await clickLikeHuman(page, selectors.loginSubmitButton);
       otpEnteredFromTelegram = true;
